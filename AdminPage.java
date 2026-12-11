@@ -58,8 +58,9 @@ public class AdminPage extends JFrame {
 
     private void addUser() {
         try {
-            int id = Integer.parseInt(JOptionPane.showInputDialog(this, "ID:"));
+            int id = DataStore.getUsers().size() + 1;
             String u = JOptionPane.showInputDialog(this, "Username:");
+            if (u == null || u.trim().isEmpty()) return;
             String n = JOptionPane.showInputDialog(this, "Name:");
             String p = JOptionPane.showInputDialog(this, "Password:");
             String ph = JOptionPane.showInputDialog(this, "Phone:");
@@ -69,7 +70,7 @@ public class AdminPage extends JFrame {
                     : "Employee".equalsIgnoreCase(r) ? new Employee(id, u, n, p, ph)
                     : new Passenger(id, u, n, p, ph, JOptionPane.showInputDialog(this, "Passport:"));
 
-            JOptionPane.showMessageDialog(this, admin.addUser(DataStore.getUsers(), person) ? "Added!" : "ID exists.");
+            JOptionPane.showMessageDialog(this, admin.addUser(DataStore.getUsers(), person) ? "Added! Assigned ID: " + id : "ID exists.");
             DataStore.saveAll();
             showUsers();
         } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Invalid input."); }
