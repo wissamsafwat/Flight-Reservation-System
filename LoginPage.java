@@ -49,9 +49,14 @@ public class LoginPage extends JFrame {
             String name = JOptionPane.showInputDialog(this, "Full Name:");
             if (name == null || name.trim().isEmpty()) return;
             String password = JOptionPane.showInputDialog(this, "Password:");
+            if (password == null || password.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Password cannot be empty.");
+                return;
+            }
             String phone = JOptionPane.showInputDialog(this, "Phone:");
+            if (phone == null) return;
 
-            DataStore.getUsers().add(new Passenger(newId, name.trim(), password, phone));
+            DataStore.getUsers().add(new Passenger(newId, name.trim(), password.trim(), phone.trim()));
             DataStore.saveAll();
             JOptionPane.showMessageDialog(this, "Registered! Your ID is " + newId);
         } catch (Exception ex) {

@@ -53,7 +53,8 @@ public class EmployeePage extends JFrame {
         String flightNumber = JOptionPane.showInputDialog(this, "Flight Number:");
         if (flightNumber == null) return;
         String newStatus = JOptionPane.showInputDialog(this, "New Status (Scheduled / Delayed / Cancelled):");
-        boolean statusUpdated = employee.updateFlightStatus(DataStore.getFlights(), DataStore.getReservations(), flightNumber, newStatus);
+        if (newStatus == null || newStatus.trim().isEmpty()) return;
+        boolean statusUpdated = employee.updateFlightStatus(DataStore.getFlights(), DataStore.getReservations(), flightNumber.trim(), newStatus.trim());
         JOptionPane.showMessageDialog(this, statusUpdated ? "Status Updated!" : "Flight not found.");
         DataStore.saveAll();
         showFlights();
@@ -61,15 +62,22 @@ public class EmployeePage extends JFrame {
 
     private void bookForPassenger() {
         try {
-            int passengerId = Integer.parseInt(JOptionPane.showInputDialog(this, "Passenger ID:"));
+            String idInput = JOptionPane.showInputDialog(this, "Passenger ID:");
+            if (idInput == null) return;
+            int passengerId = Integer.parseInt(idInput.trim());
+
             Passenger passenger = employee.getPassengerById(DataStore.getUsers(), passengerId);
             String flightNumber = JOptionPane.showInputDialog(this, "Flight Number:");
-            Flight flight = DataStore.findFlightByNumber(flightNumber);
+            if (flightNumber == null) return;
+            Flight flight = DataStore.findFlightByNumber(flightNumber.trim());
             String seatClass = JOptionPane.showInputDialog(this, "Seat Class:");
-            int seatNumber = Integer.parseInt(JOptionPane.showInputDialog(this, "Seat Number:"));
-            String bookingRef = "BK-" + (DataStore.getReservations().size() + 101);
+            if (seatClass == null) return;
+            String seatInput = JOptionPane.showInputDialog(this, "Seat Number:");
+            if (seatInput == null) return;
+            int seatNumber = Integer.parseInt(seatInput.trim());
 
-            boolean bookingSuccess = employee.bookFlight(DataStore.getReservations(), bookingRef, passenger, flight, seatClass, seatNumber);
+            String bookingRef = DataStore.nextBookingRef();
+            boolean bookingSuccess = employee.bookFlight(DataStore.getReservations(), bookingRef, passenger, flight, seatClass.trim(), seatNumber);
             JOptionPane.showMessageDialog(this, bookingSuccess ? "Booked! Ref: " + bookingRef : "Booking failed.");
             DataStore.saveAll();
             showReservations();
@@ -79,7 +87,7 @@ public class EmployeePage extends JFrame {
     private void cancelBooking() {
         String bookingRef = JOptionPane.showInputDialog(this, "Booking Reference:");
         if (bookingRef == null) return;
-        boolean cancelSuccess = employee.cancelReservation(DataStore.getReservations(), bookingRef);
+        boolean cancelSuccess = employee.cancelReservation(DataStore.getReservations(), bookingRef.trim());
         JOptionPane.showMessageDialog(this, cancelSuccess ? "Cancelled!" : "Not found or already cancelled.");
         DataStore.saveAll();
         showReservations();

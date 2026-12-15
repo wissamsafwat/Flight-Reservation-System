@@ -19,19 +19,6 @@ public class Employee extends Person {
         return null;
     }
 
-    public ArrayList<Flight> searchFlight(ArrayList<Flight> flights, String from, String to, String date) {
-        ArrayList<Flight> result = new ArrayList<>();
-        for (Flight flight : flights) {
-            if (flight.getFrom().equalsIgnoreCase(from.trim()) &&
-                    flight.getTo().equalsIgnoreCase(to.trim()) &&
-                    flight.getDate().equalsIgnoreCase(date.trim()) &&
-                    !flight.getStatus().equalsIgnoreCase("Cancelled")) {
-                result.add(flight);
-            }
-        }
-        return result;
-    }
-
     public boolean updateFlightStatus(ArrayList<Flight> flights, ArrayList<Reservation> reservations,
                                       String flightNumber, String newStatus) {
         for (Flight flight : flights) {

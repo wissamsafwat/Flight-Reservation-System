@@ -48,6 +48,7 @@ public class PassengerPage extends JFrame {
         String fromCity = JOptionPane.showInputDialog(this, "From:");
         if (fromCity == null) return;
         String toCity = JOptionPane.showInputDialog(this, "To:");
+        if (toCity == null) return;
         String departureDate = JOptionPane.showInputDialog(this, "Date (or leave blank):");
         showFlights(passenger.searchFlights(DataStore.getFlights(), fromCity, toCity, departureDate));
     }
@@ -55,12 +56,17 @@ public class PassengerPage extends JFrame {
     private void bookFlight() {
         try {
             String flightNumber = JOptionPane.showInputDialog(this, "Flight Number:");
-            Flight flight = DataStore.findFlightByNumber(flightNumber);
+            if (flightNumber == null) return;
+            Flight flight = DataStore.findFlightByNumber(flightNumber.trim());
             if (flight == null) { JOptionPane.showMessageDialog(this, "Flight not found."); return; }
 
             String seatClass = JOptionPane.showInputDialog(this, "Seat Class:");
-            Seat selectedSeat = flight.getSeatTypeByName(seatClass);
-            int seatNumber = Integer.parseInt(JOptionPane.showInputDialog(this, "Seat Number:"));
+            if (seatClass == null) return;
+            Seat selectedSeat = flight.getSeatTypeByName(seatClass.trim());
+
+            String seatInput = JOptionPane.showInputDialog(this, "Seat Number:");
+            if (seatInput == null) return;
+            int seatNumber = Integer.parseInt(seatInput.trim());
 
             Reservation newReservation = passenger.bookReservation(DataStore.getReservations(), flight, selectedSeat, seatNumber);
             if (newReservation != null) {

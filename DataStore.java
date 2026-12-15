@@ -212,4 +212,18 @@ public class DataStore {
         report.append("Total Confirmed Revenue: $").append(totalRevenue);
         return report.toString();
     }
+    public static String nextBookingRef() {
+        int maxNum = 100;
+        for (Reservation r : reservations) {
+            try {
+                String ref = r.getBookingRef().toUpperCase().replace("BK-", "").trim();
+                int num = Integer.parseInt(ref);
+                if (num > maxNum) {
+                    maxNum = num;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return "BK-" + (maxNum + 1);
+    }
 }
