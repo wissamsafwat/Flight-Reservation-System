@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class PassengerPage extends JFrame {
     private Passenger passenger;
-    private JTextArea display = new JTextArea();
+    private JTextArea outputArea = new JTextArea();
 
     public PassengerPage(Passenger passenger) {
         this.passenger = passenger;
@@ -13,59 +13,59 @@ public class PassengerPage extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        display.setEditable(false);
-        add(new JScrollPane(display), BorderLayout.CENTER);
+        outputArea.setEditable(false);
+        add(new JScrollPane(outputArea), BorderLayout.CENTER);
 
-        JPanel btns = new JPanel(new GridLayout(2, 3, 6, 6));
-        JButton b1 = new JButton("All Flights");
-        JButton b2 = new JButton("Search Flights");
-        JButton b3 = new JButton("Book Flight");
-        JButton b4 = new JButton("My Bookings");
-        JButton b5 = new JButton("View Ticket / Cancel");
-        JButton b6 = new JButton("Logout");
+        JPanel buttonPanel = new JPanel(new GridLayout(2, 3, 6, 6));
+        JButton allFlightsButton = new JButton("All Flights");
+        JButton searchFlightsButton = new JButton("Search Flights");
+        JButton bookFlightButton = new JButton("Book Flight");
+        JButton myBookingsButton = new JButton("My Bookings");
+        JButton viewTicketOrCancelButton = new JButton("View Ticket / Cancel");
+        JButton logoutButton = new JButton("Logout");
 
-        b1.addActionListener(e -> showFlights(DataStore.getFlights()));
-        b2.addActionListener(e -> searchFlights());
-        b3.addActionListener(e -> bookFlight());
-        b4.addActionListener(e -> showMyBookings());
-        b5.addActionListener(e -> ticketOrCancel());
-        b6.addActionListener(e -> { DataStore.saveAll(); new LoginPage().setVisible(true); dispose(); });
+        allFlightsButton.addActionListener(e -> showFlights(DataStore.getFlights()));
+        searchFlightsButton.addActionListener(e -> searchFlights());
+        bookFlightButton.addActionListener(e -> bookFlight());
+        myBookingsButton.addActionListener(e -> showMyBookings());
+        viewTicketOrCancelButton.addActionListener(e -> ticketOrCancel());
+        logoutButton.addActionListener(e -> { DataStore.saveAll(); new LoginPage().setVisible(true); dispose(); });
 
-        btns.add(b1); btns.add(b2); btns.add(b3);
-        btns.add(b4); btns.add(b5); btns.add(b6);
-        add(btns, BorderLayout.SOUTH);
+        buttonPanel.add(allFlightsButton); buttonPanel.add(searchFlightsButton); buttonPanel.add(bookFlightButton);
+        buttonPanel.add(myBookingsButton); buttonPanel.add(viewTicketOrCancelButton); buttonPanel.add(logoutButton);
+        add(buttonPanel, BorderLayout.SOUTH);
 
         showFlights(DataStore.getFlights());
     }
 
-    private void showFlights(ArrayList<Flight> list) {
-        StringBuilder sb = new StringBuilder("=== FLIGHTS ===\n");
-        for (Flight f : list) sb.append(passenger.getFlightDetails(f)).append("\n");
-        display.setText(sb.toString());
+    private void showFlights(ArrayList<Flight> flights) {
+        StringBuilder output = new StringBuilder("=== FLIGHTS ===\n");
+        for (Flight flight : flights) output.append(passenger.getFlightDetails(flight)).append("\n");
+        outputArea.setText(output.toString());
     }
 
     private void searchFlights() {
-        String from = JOptionPane.showInputDialog(this, "From:");
-        if (from == null) return;
-        String to = JOptionPane.showInputDialog(this, "To:");
-        String date = JOptionPane.showInputDialog(this, "Date (or leave blank):");
-        showFlights(passenger.searchFlights(DataStore.getFlights(), from, to, date));
+        String fromCity = JOptionPane.showInputDialog(this, "From:");
+        if (fromCity == null) return;
+        String toCity = JOptionPane.showInputDialog(this, "To:");
+        String departureDate = JOptionPane.showInputDialog(this, "Date (or leave blank):");
+        showFlights(passenger.searchFlights(DataStore.getFlights(), fromCity, toCity, departureDate));
     }
 
     private void bookFlight() {
         try {
-            String fNum = JOptionPane.showInputDialog(this, "Flight Number:");
-            Flight f = DataStore.findFlightByNumber(fNum);
-            if (f == null) { JOptionPane.showMessageDialog(this, "Flight not found."); return; }
+            String flightNumber = JOptionPane.showInputDialog(this, "Flight Number:");
+            Flight flight = DataStore.findFlightByNumber(flightNumber);
+            if (flight == null) { JOptionPane.showMessageDialog(this, "Flight not found."); return; }
 
-            String seatName = JOptionPane.showInputDialog(this, "Seat Class:");
-            Seat seat = f.getSeatTypeByName(seatName);
-            int seatNum = Integer.parseInt(JOptionPane.showInputDialog(this, "Seat Number:"));
+            String seatClass = JOptionPane.showInputDialog(this, "Seat Class:");
+            Seat selectedSeat = flight.getSeatTypeByName(seatClass);
+            int seatNumber = Integer.parseInt(JOptionPane.showInputDialog(this, "Seat Number:"));
 
-            Reservation r = passenger.bookReservation(DataStore.getReservations(), f, seat, seatNum);
-            if (r != null) {
+            Reservation newReservation = passenger.bookReservation(DataStore.getReservations(), flight, selectedSeat, seatNumber);
+            if (newReservation != null) {
                 DataStore.saveAll();
-                JOptionPane.showMessageDialog(this, r.getTicket().print());
+                JOptionPane.showMessageDialog(this, newReservation.getTicket().print());
                 showMyBookings();
             } else {
                 JOptionPane.showMessageDialog(this, "Booking failed (seat taken, full, or already booked).");
@@ -74,23 +74,23 @@ public class PassengerPage extends JFrame {
     }
 
     private void showMyBookings() {
-        StringBuilder sb = new StringBuilder("=== MY RESERVATIONS ===\n");
-        for (Reservation r : passenger.getMyReservations(DataStore.getReservations())) {
-            sb.append(r).append("\n");
+        StringBuilder output = new StringBuilder("=== MY RESERVATIONS ===\n");
+        for (Reservation reservation : passenger.getMyReservations(DataStore.getReservations())) {
+            output.append(reservation).append("\n");
         }
-        display.setText(sb.toString());
+        outputArea.setText(output.toString());
     }
 
     private void ticketOrCancel() {
-        String ref = JOptionPane.showInputDialog(this, "Enter Booking Ref:");
-        if (ref == null) return;
-        for (Reservation r : passenger.getMyReservations(DataStore.getReservations())) {
-            if (r.getBookingRef().equalsIgnoreCase(ref.trim())) {
+        String bookingRef = JOptionPane.showInputDialog(this, "Enter Booking Ref:");
+        if (bookingRef == null) return;
+        for (Reservation reservation : passenger.getMyReservations(DataStore.getReservations())) {
+            if (reservation.getBookingRef().equalsIgnoreCase(bookingRef.trim())) {
                 int choice = JOptionPane.showConfirmDialog(this,
-                        r.getTicket().print() + "\n\nDo you want to CANCEL this booking?",
+                        reservation.getTicket().print() + "\n\nDo you want to CANCEL this booking?",
                         "Ticket", JOptionPane.YES_NO_OPTION);
                 if (choice == JOptionPane.YES_OPTION) {
-                    passenger.cancelReservation(r);
+                    passenger.cancelReservation(reservation);
                     DataStore.saveAll();
                     showMyBookings();
                 }

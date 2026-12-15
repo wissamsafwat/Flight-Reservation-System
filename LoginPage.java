@@ -2,8 +2,8 @@ import javax.swing.*;
 import java.awt.*;
 
 public class LoginPage extends JFrame {
-    private JTextField userField = new JTextField();
-    private JPasswordField passField = new JPasswordField();
+    private JTextField idTextField = new JTextField();
+    private JPasswordField passwordField = new JPasswordField();
 
     public LoginPage() {
         setTitle("Login");
@@ -12,45 +12,48 @@ public class LoginPage extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new GridLayout(3, 2, 8, 8));
 
-        add(new JLabel(" Username:"));
-        add(userField);
+        add(new JLabel(" ID:"));
+        add(idTextField);
         add(new JLabel(" Password:"));
-        add(passField);
+        add(passwordField);
 
-        JButton loginBtn = new JButton("Login");
-        JButton regBtn = new JButton("Register");
-        loginBtn.addActionListener(e -> login());
-        regBtn.addActionListener(e -> register());
+        JButton loginButton = new JButton("Login");
+        JButton registerButton = new JButton("Register");
+        loginButton.addActionListener(e -> login());
+        registerButton.addActionListener(e -> register());
 
-        add(loginBtn);
-        add(regBtn);
+        add(loginButton);
+        add(registerButton);
     }
 
     private void login() {
-        Person u = DataStore.login(userField.getText().trim(), new String(passField.getPassword()));
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Wrong username or password.");
-            return;
+        try {
+            int userId = Integer.parseInt(idTextField.getText().trim());
+            Person user = DataStore.login(userId, new String(passwordField.getPassword()));
+            if (user == null) {
+                JOptionPane.showMessageDialog(this, "Wrong ID or password.");
+                return;
+            }
+            if (user instanceof Admin) new AdminPage((Admin) user).setVisible(true);
+            else if (user instanceof Employee) new EmployeePage((Employee) user).setVisible(true);
+            else if (user instanceof Passenger) new PassengerPage((Passenger) user).setVisible(true);
+            dispose();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid numeric ID.");
         }
-        if (u instanceof Admin) new AdminPage((Admin) u).setVisible(true);
-        else if (u instanceof Employee) new EmployeePage((Employee) u).setVisible(true);
-        else if (u instanceof Passenger) new PassengerPage((Passenger) u).setVisible(true);
-        dispose();
     }
 
     private void register() {
         try {
-            int id = DataStore.getUsers().size() + 1;
-            String user = JOptionPane.showInputDialog(this, "Username:");
-            if (user == null || user.trim().isEmpty()) return;
+            int newId = DataStore.nextId();
             String name = JOptionPane.showInputDialog(this, "Full Name:");
-            String pass = JOptionPane.showInputDialog(this, "Password:");
+            if (name == null || name.trim().isEmpty()) return;
+            String password = JOptionPane.showInputDialog(this, "Password:");
             String phone = JOptionPane.showInputDialog(this, "Phone:");
-            String passport = JOptionPane.showInputDialog(this, "Passport Number:");
 
-            DataStore.getUsers().add(new Passenger(id, user, name, pass, phone, passport));
+            DataStore.getUsers().add(new Passenger(newId, name.trim(), password, phone));
             DataStore.saveAll();
-            JOptionPane.showMessageDialog(this, "Registered! Your ID is " + id);
+            JOptionPane.showMessageDialog(this, "Registered! Your ID is " + newId);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Invalid input.");
         }

@@ -1,8 +1,8 @@
 import java.util.ArrayList;
 
 public class Employee extends Person {
-    public Employee(int id, String username, String name, String password, String phone) {
-        super(id, username, name, password, phone);
+    public Employee(int id, String name, String password, String phone) {
+        super(id, name, password, phone);
     }
 
     @Override
@@ -11,9 +11,9 @@ public class Employee extends Person {
     }
 
     public Passenger getPassengerById(ArrayList<Person> users, int id) {
-        for (Person p : users) {
-            if (p instanceof Passenger && p.getId() == id) {
-                return (Passenger) p;
+        for (Person person : users) {
+            if (person instanceof Passenger && person.getId() == id) {
+                return (Passenger) person;
             }
         }
         return null;
@@ -21,12 +21,12 @@ public class Employee extends Person {
 
     public ArrayList<Flight> searchFlight(ArrayList<Flight> flights, String from, String to, String date) {
         ArrayList<Flight> result = new ArrayList<>();
-        for (Flight f : flights) {
-            if (f.getFrom().equalsIgnoreCase(from.trim()) &&
-                    f.getTo().equalsIgnoreCase(to.trim()) &&
-                    f.getDate().equalsIgnoreCase(date.trim()) &&
-                    !f.getStatus().equalsIgnoreCase("Cancelled")) {
-                result.add(f);
+        for (Flight flight : flights) {
+            if (flight.getFrom().equalsIgnoreCase(from.trim()) &&
+                    flight.getTo().equalsIgnoreCase(to.trim()) &&
+                    flight.getDate().equalsIgnoreCase(date.trim()) &&
+                    !flight.getStatus().equalsIgnoreCase("Cancelled")) {
+                result.add(flight);
             }
         }
         return result;
@@ -34,15 +34,15 @@ public class Employee extends Person {
 
     public boolean updateFlightStatus(ArrayList<Flight> flights, ArrayList<Reservation> reservations,
                                       String flightNumber, String newStatus) {
-        for (Flight f : flights) {
-            if (f.getFlightNumber().equalsIgnoreCase(flightNumber)) {
-                f.setStatus(newStatus);
+        for (Flight flight : flights) {
+            if (flight.getFlightNumber().equalsIgnoreCase(flightNumber)) {
+                flight.setStatus(newStatus);
                 if (newStatus.equalsIgnoreCase("Cancelled")) {
-                    for (Reservation r : reservations) {
-                        if (r.getFlight() != null &&
-                                r.getFlight().getFlightNumber().equalsIgnoreCase(flightNumber) &&
-                                r.isActive()) {
-                            r.cancel();
+                    for (Reservation reservation : reservations) {
+                        if (reservation.getFlight() != null &&
+                                reservation.getFlight().getFlightNumber().equalsIgnoreCase(flightNumber) &&
+                                reservation.isActive()) {
+                            reservation.cancel();
                         }
                     }
                 }
@@ -58,19 +58,19 @@ public class Employee extends Person {
             return false;
         }
 
-        for (Reservation r : reservations) {
-            if (r.getBookingRef().equalsIgnoreCase(bookingRef)) {
+        for (Reservation existingReservation : reservations) {
+            if (existingReservation.getBookingRef().equalsIgnoreCase(bookingRef)) {
                 return false;
             }
-            if (r.isActive() &&
-                    r.getFlight() != null &&
-                    r.getFlight().getFlightNumber().equalsIgnoreCase(flight.getFlightNumber())) {
-                if (r.getPassenger().getId() == passenger.getId()) {
+            if (existingReservation.isActive() &&
+                    existingReservation.getFlight() != null &&
+                    existingReservation.getFlight().getFlightNumber().equalsIgnoreCase(flight.getFlightNumber())) {
+                if (existingReservation.getPassenger().getId() == passenger.getId()) {
                     return false;
                 }
-                if (r.getSeatType() != null &&
-                        r.getSeatType().getName().equalsIgnoreCase(seatTypeName) &&
-                        r.getSeatNumber() == seatNumber) {
+                if (existingReservation.getSeatType() != null &&
+                        existingReservation.getSeatType().getName().equalsIgnoreCase(seatTypeName) &&
+                        existingReservation.getSeatNumber() == seatNumber) {
                     return false;
                 }
             }
@@ -91,9 +91,9 @@ public class Employee extends Person {
     }
 
     public Reservation getReservationByRef(ArrayList<Reservation> reservations, String bookingRef) {
-        for (Reservation r : reservations) {
-            if (r.getBookingRef().equalsIgnoreCase(bookingRef)) {
-                return r;
+        for (Reservation reservation : reservations) {
+            if (reservation.getBookingRef().equalsIgnoreCase(bookingRef)) {
+                return reservation;
             }
         }
         return null;

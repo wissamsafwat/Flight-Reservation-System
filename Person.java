@@ -1,13 +1,11 @@
 public abstract class Person {
     private int id;
-    private String username;
     private String name;
     private String password;
     private String phone;
 
-    public Person(int id, String username, String name, String password, String phone) {
+    public Person(int id, String name, String password, String phone) {
         this.id = id;
-        this.username = username;
         this.name = name;
         this.password = password;
         this.phone = phone;
@@ -15,10 +13,6 @@ public abstract class Person {
 
     public int getId() {
         return id;
-    }
-
-    public String getUsername() {
-        return username;
     }
 
     public String getName() {
@@ -33,10 +27,6 @@ public abstract class Person {
         return phone;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     public void setName(String name) {
         this.name = name;
     }
@@ -49,14 +39,14 @@ public abstract class Person {
         this.phone = phone;
     }
 
-    public boolean checkPassword(String pwd) {
-        return password != null && password.equals(pwd);
+    public boolean checkPassword(String inputPassword) {
+        return password != null && password.equals(inputPassword);
     }
 
     public abstract String getRole();
 
     @Override
     public String toString() {
-        return id + "|" + username + "|" + name + "|" + password + "|" + phone + "|" + getRole();
+        return id + "|" + name + "|" + password + "|" + phone + "|" + getRole();
     }
 }

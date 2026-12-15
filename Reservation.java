@@ -142,12 +142,12 @@ public class Reservation {
 
     @Override
     public String toString() {
-        String passengerId = (passenger != null) ? String.valueOf(passenger.getId()) : "0";
-        String flightNum = (flight != null) ? flight.getFlightNumber() : "N/A";
+        String passengerIdText = (passenger != null) ? String.valueOf(passenger.getId()) : "0";
+        String flightNumberText = (flight != null) ? flight.getFlightNumber() : "N/A";
         String seatTypeName = (seatType != null) ? seatType.getName() : "N/A";
         return bookingRef + "|"
-                + passengerId + "|"
-                + flightNum + "|"
+                + passengerIdText + "|"
+                + flightNumberText + "|"
                 + seatTypeName + "|"
                 + seatNumber + "|"
                 + status + "|"
