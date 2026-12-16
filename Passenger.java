@@ -71,7 +71,7 @@ public class Passenger extends Person {
             return null;
         }
 
-        String bookingRef = "BK-" + (reservations.size() + 101);
+        String bookingRef = DataStore.nextBookingRef();
         Reservation newReservation = new Reservation(bookingRef, this, flight, selectedSeat, seatNumber);
         reservations.add(newReservation);
         return newReservation;

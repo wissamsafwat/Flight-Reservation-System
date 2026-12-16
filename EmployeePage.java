@@ -78,7 +78,15 @@ public class EmployeePage extends JFrame {
 
             String bookingRef = DataStore.nextBookingRef();
             boolean bookingSuccess = employee.bookFlight(DataStore.getReservations(), bookingRef, passenger, flight, seatClass.trim(), seatNumber);
-            JOptionPane.showMessageDialog(this, bookingSuccess ? "Booked! Ref: " + bookingRef : "Booking failed.");
+            if (bookingSuccess) {
+                Reservation created = DataStore.findReservationByRef(bookingRef);
+                String msg = (created != null && created.getTicket() != null)
+                        ? created.getTicket().print()
+                        : "Booked! Ref: " + bookingRef;
+                JOptionPane.showMessageDialog(this, msg);
+            } else {
+                JOptionPane.showMessageDialog(this, "Booking failed.");
+            }
             DataStore.saveAll();
             showReservations();
         } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Invalid input."); }

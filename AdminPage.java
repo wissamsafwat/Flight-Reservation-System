@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 public class AdminPage extends JFrame {
     private Admin admin;
@@ -8,7 +9,7 @@ public class AdminPage extends JFrame {
     public AdminPage(Admin admin) {
         this.admin = admin;
         setTitle("Admin - " + admin.getName());
-        setSize(680, 440);
+        setSize(700, 450);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -25,6 +26,7 @@ public class AdminPage extends JFrame {
         JButton updateFlightButton = new JButton("Update Flight");
         JButton deleteFlightButton = new JButton("Delete Flight");
         JButton manageSeatButton = new JButton("Add/Update Seat");
+        JButton searchButton = new JButton("Search User/Flight");
         JButton reportsButton = new JButton("Reports");
         JButton logoutButton = new JButton("Logout");
 
@@ -37,13 +39,16 @@ public class AdminPage extends JFrame {
         updateFlightButton.addActionListener(e -> updateFlight());
         deleteFlightButton.addActionListener(e -> deleteFlight());
         manageSeatButton.addActionListener(e -> manageSeat());
-        reportsButton.addActionListener(e -> outputArea.setText(DataStore.generateRevenueReport()));
+        searchButton.addActionListener(e -> searchRecords());
+        reportsButton.addActionListener(e -> outputArea.setText(
+                DataStore.generateFlightReport() + "\n" + DataStore.generateRevenueReport()
+        ));
         logoutButton.addActionListener(e -> { DataStore.saveAll(); new LoginPage().setVisible(true); dispose(); });
 
         buttonPanel.add(viewUsersButton); buttonPanel.add(addUserButton); buttonPanel.add(updateUserButton);
         buttonPanel.add(deleteUserButton); buttonPanel.add(viewFlightsButton); buttonPanel.add(addFlightButton);
         buttonPanel.add(updateFlightButton); buttonPanel.add(deleteFlightButton); buttonPanel.add(manageSeatButton);
-        buttonPanel.add(reportsButton); buttonPanel.add(logoutButton);
+        buttonPanel.add(searchButton); buttonPanel.add(reportsButton); buttonPanel.add(logoutButton);
         add(buttonPanel, BorderLayout.SOUTH);
 
         showFlights();
@@ -59,6 +64,30 @@ public class AdminPage extends JFrame {
         StringBuilder output = new StringBuilder("=== FLIGHTS ===\n");
         for (Flight flight : DataStore.getFlights()) output.append(flight).append("\n");
         outputArea.setText(output.toString());
+    }
+
+    private void searchRecords() {
+        String[] options = {"Users", "Flights"};
+        int choice = JOptionPane.showOptionDialog(this, "What do you want to search?", "Search",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        if (choice == -1) return;
+
+        String keyword = JOptionPane.showInputDialog(this, "Enter search keyword:");
+        if (keyword == null || keyword.trim().isEmpty()) return;
+
+        if (choice == 0) {
+            ArrayList<Person> matches = admin.searchUsers(DataStore.getUsers(), keyword);
+            StringBuilder output = new StringBuilder("=== USER SEARCH RESULTS ===\n");
+            if (matches.isEmpty()) output.append("No matching users found.\n");
+            for (Person user : matches) output.append(user).append("\n");
+            outputArea.setText(output.toString());
+        } else {
+            ArrayList<Flight> matches = admin.searchFlights(DataStore.getFlights(), keyword);
+            StringBuilder output = new StringBuilder("=== FLIGHT SEARCH RESULTS ===\n");
+            if (matches.isEmpty()) output.append("No matching flights found.\n");
+            for (Flight flight : matches) output.append(flight).append("\n");
+            outputArea.setText(output.toString());
+        }
     }
 
     private void addUser() {

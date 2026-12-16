@@ -58,6 +58,20 @@ public class Admin extends Person {
         return false;
     }
 
+    public ArrayList<Person> searchUsers(ArrayList<Person> users, String keyword) {
+        ArrayList<Person> result = new ArrayList<>();
+        String searchKey = keyword.toLowerCase().trim();
+        for (Person user : users) {
+            if (user.getName().toLowerCase().contains(searchKey)
+                    || user.getPhone().toLowerCase().contains(searchKey)
+                    || user.getRole().toLowerCase().contains(searchKey)
+                    || String.valueOf(user.getId()).contains(searchKey)) {
+                result.add(user);
+            }
+        }
+        return result;
+    }
+
     public boolean addFlight(ArrayList<Flight> flights, Flight flight) {
         for (Flight existingFlight : flights) {
             if (existingFlight.getFlightNumber().equalsIgnoreCase(flight.getFlightNumber())) {
@@ -99,6 +113,21 @@ public class Admin extends Person {
             return true;
         }
         return false;
+    }
+
+    public ArrayList<Flight> searchFlights(ArrayList<Flight> flights, String keyword) {
+        ArrayList<Flight> result = new ArrayList<>();
+        String searchKey = keyword.toLowerCase().trim();
+        for (Flight flight : flights) {
+            if (flight.getFlightNumber().toLowerCase().contains(searchKey)
+                    || flight.getFrom().toLowerCase().contains(searchKey)
+                    || flight.getTo().toLowerCase().contains(searchKey)
+                    || flight.getDate().toLowerCase().contains(searchKey)
+                    || flight.getStatus().toLowerCase().contains(searchKey)) {
+                result.add(flight);
+            }
+        }
+        return result;
     }
 
     public boolean addSeatToFlight(ArrayList<Flight> flights, String flightNumber, Seat seat) {

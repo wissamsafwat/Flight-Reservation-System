@@ -65,6 +65,15 @@ public class DataStore {
         return null;
     }
 
+    public static Reservation findReservationByRef(String bookingRef) {
+        for (Reservation reservation : reservations) {
+            if (reservation.getBookingRef().equalsIgnoreCase(bookingRef)) {
+                return reservation;
+            }
+        }
+        return null;
+    }
+
     public static void saveAll() {
         try (PrintWriter writer = new PrintWriter(new FileWriter(USERS_FILE))) {
             for (Person user : users) {
@@ -97,7 +106,6 @@ public class DataStore {
         reservations.clear();
         tickets.clear();
 
-        // 1. Load Users
         File usersFile = new File(USERS_FILE);
         if (usersFile.exists()) {
             try (Scanner scanner = new Scanner(usersFile)) {
@@ -124,12 +132,10 @@ public class DataStore {
             }
         }
 
-        // Seed default Admin account if no users exist so you can log in
         if (users.isEmpty()) {
             users.add(new Admin(1, "System Admin", "admin123", "01000000000"));
         }
 
-        // 2. Load Flights & Seats
         File flightsFile = new File(FLIGHTS_FILE);
         if (flightsFile.exists()) {
             try (Scanner scanner = new Scanner(flightsFile)) {
@@ -156,7 +162,6 @@ public class DataStore {
             }
         }
 
-        // 3. Load Reservations & rebuild Tickets
         File reservationsFile = new File(RESERVATIONS_FILE);
         if (reservationsFile.exists()) {
             try (Scanner scanner = new Scanner(reservationsFile)) {
@@ -178,7 +183,6 @@ public class DataStore {
                         Seat seat = flight.getSeatTypeByName(seatTypeName);
                         Reservation reservation = new Reservation(bookingRef, (Passenger) user, flight, seat, seatNumber, bookingDate);
                         if (status.equalsIgnoreCase("CANCELLED")) {
-                            // Set cancelled directly without decrementing seat count a second time
                             reservation.cancel();
                             if (seat != null) seat.bookSeat();
                         } else if (reservation.getTicket() != null) {
@@ -193,9 +197,41 @@ public class DataStore {
         }
     }
 
+    public static String generateFlightReport() {
+        int scheduledCount = 0, delayedCount = 0, cancelledCount = 0;
+        StringBuilder report = new StringBuilder("=== FLIGHT STATUS & RESERVATION REPORT ===\n");
+
+        for (Flight flight : flights) {
+            String st = flight.getStatus();
+            if (st.equalsIgnoreCase("Scheduled")) scheduledCount++;
+            else if (st.equalsIgnoreCase("Delayed")) delayedCount++;
+            else if (st.equalsIgnoreCase("Cancelled")) cancelledCount++;
+
+            int activeReservations = 0;
+            for (Reservation r : reservations) {
+                if (r.isActive() && r.getFlight() != null
+                        && r.getFlight().getFlightNumber().equalsIgnoreCase(flight.getFlightNumber())) {
+                    activeReservations++;
+                }
+            }
+
+            report.append("Flight ").append(flight.getFlightNumber())
+                    .append(" (").append(flight.getFrom()).append(" -> ").append(flight.getTo()).append(")")
+                    .append(" | Status: ").append(st)
+                    .append(" | Active Reservations: ").append(activeReservations)
+                    .append("\n");
+        }
+
+        report.append("\nSummary -> Scheduled: ").append(scheduledCount)
+                .append(" | Delayed: ").append(delayedCount)
+                .append(" | Cancelled: ").append(cancelledCount)
+                .append("\n");
+        return report.toString();
+    }
+
     public static String generateRevenueReport() {
         double totalRevenue = 0;
-        StringBuilder report = new StringBuilder("=== Revenue & Seat Report ===\n");
+        StringBuilder report = new StringBuilder("=== REVENUE & SEAT REPORT ===\n");
         for (Flight flight : flights) {
             report.append("Flight ").append(flight.getFlightNumber()).append(":\n");
             for (Seat seat : flight.getSeatTypes()) {
@@ -212,6 +248,7 @@ public class DataStore {
         report.append("Total Confirmed Revenue: $").append(totalRevenue);
         return report.toString();
     }
+
     public static String nextBookingRef() {
         int maxNum = 100;
         for (Reservation r : reservations) {
